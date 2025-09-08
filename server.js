@@ -6,24 +6,9 @@ const bcrypt = require("bcryptjs");
 const path = require("path");
 const fs = require("fs");
 const multer = require("multer");
-const helmet = require("helmet");
-require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-
-// ===== Security Middleware =====
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "blob:"],
-    },
-  },
-  crossOriginEmbedderPolicy: false
-}));
 
 // ===== File Upload Setup =====
 const storage = multer.diskStorage({
@@ -34,50 +19,28 @@ const storage = multer.diskStorage({
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const safeFilename = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-    cb(null, uniqueSuffix + '-' + safeFilename);
+    cb(null, uniqueSuffix + '-' + file.originalname);
   }
 });
 const upload = multer({ 
   storage: storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-    
-    if (mimetype && extname) {
-      return cb(null, true);
-    } else {
-      cb(new Error('Solo immagini sono permesse'));
-    }
-  }
-});
-
-// ===== Session Store Setup =====
-// Use proper session store for production
-const FileStore = require('session-file-store')(session);
-const sessionStore = new FileStore({
-  path: path.join(__dirname, 'sessions'),
-  ttl: 86400, // 24 hours
-  retries: 0
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB
 });
 
 // ===== Middleware =====
-app.use(bodyParser.json({ limit: '10mb' }));
-app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
+// ===== Session Setup - Simplified for Render.com =====
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "defaultsecret",
-    resave: false,
+    resave: true, // Changed to true for Render compatibility
     saveUninitialized: false,
     cookie: { 
-      secure: process.env.NODE_ENV === 'production',
-      httpOnly: true,
+      secure: false, // Keep false for Render
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    },
-    store: sessionStore
+    }
   })
 );
 
@@ -87,8 +50,8 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ===== Admin Credentials =====
 const ADMIN_USER = {
-  username: process.env.ADMIN_USERNAME || "Ilcaponinoz3313",
-  passwordHash: bcrypt.hashSync(process.env.ADMIN_PASSWORD || "B4wio2qnppKaz1eFFnij29181f", 10),
+  username: "Ilcaponinoz3313",
+  passwordHash: bcrypt.hashSync("B4wio2qnppKaz1eFFnij29181f", 10),
 };
 
 // ===== Products JSON =====
@@ -97,7 +60,7 @@ const productsFile = path.join(__dirname, "products.json");
 function loadProducts() {
   if (!fs.existsSync(productsFile)) fs.writeFileSync(productsFile, "[]");
   try {
-    return JSON.parse(fs.readFileSync(productsFile, 'utf8'));
+    return JSON.parse(fs.readFileSync(productsFile));
   } catch (e) {
     console.error("Error loading products:", e);
     return [];
@@ -141,8 +104,10 @@ app.post("/login", async (req, res) => {
     bcrypt.compareSync(password, ADMIN_USER.passwordHash)
   ) {
     req.session.user = { username: ADMIN_USER.username };
+    console.log("Login successful for user:", username);
     return res.json({ success: true });
   } else {
+    console.log("Failed login attempt for user:", username);
     // Delay 10 seconds before responding on failed login
     setTimeout(() => {
       res.status(401).json({ error: "Invalid username or password" });
@@ -152,12 +117,14 @@ app.post("/login", async (req, res) => {
 
 // Check authentication status
 app.get("/auth/status", (req, res) => {
+  console.log("Auth status check - User:", req.session.user);
   if (req.session.user) res.json({ authenticated: true });
   else res.json({ authenticated: false });
 });
 
 // Logout
 app.post("/logout", (req, res) => {
+  console.log("Logout for user:", req.session.user);
   req.session.destroy(() => {
     res.json({ success: true });
   });
@@ -310,24 +277,7 @@ app.delete("/api/products/:id/images/:imageIndex", requireAuth, (req, res) => {
   res.json({ success: true, message: "Image removed successfully" });
 });
 
-// Error handling middleware
-app.use((error, req, res, next) => {
-  if (error instanceof multer.MulterError) {
-    if (error.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ error: 'File troppo grande. Dimensione massima: 10MB' });
-    }
-  }
-  console.error('Error:', error);
-  res.status(500).json({ error: 'Errore interno del server' });
-});
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ error: 'Endpoint non trovato' });
-});
-
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
