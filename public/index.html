@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nino Vehicle selling</title>
+
+  <!-- Modern Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <img src="logo.png" alt="Nino Vehicle selling logo" class="logo-img" />
+      <span>Benvenuto Alla Mostra Della K/S/N SAS Di Karajah Nidal</span>
+    </div>
+    <nav class="top-links">
+      <a href="https://wa.me/393396470866" target="_blank" rel="noopener" class="btn ghost">WhatsApp</a>
+      <a href="https://www.facebook.com/karajah.nidal/" target="_blank" rel="noopener" class="btn ghost">Facebook</a>
+      <a href="mailto:karajah.nidal@gmail.com" class="btn ghost">Gmail</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Trova il tuo veicolo ideale</h1>
+      <p>Auto e veicoli selezionati con foto ad alta qualità, descrizioni chiare e contatti diretti. Semplice, moderno e affidabile.</p>
+      <div class="cta-row">
+        <a href="#catalogo" class="btn primary">Vedi il catalogo</a>
+        <a href="https://wa.me/393396470866" target="_blank" rel="noopener" class="btn secondary">Prenota un test drive</a>
+      </div>
+      <ul class="trust-strip" aria-label="Motivi per scegliere noi">
+        <li><span class="icon">🛡️</span> Garanzia trasparente</li>
+        <li><span class="icon">🚚</span> Consegna/ritiro flessibile</li>
+        <li><span class="icon">📞</span> Risposta rapida</li>
+      </ul>
+    </div>
+    <div class="hero-bg" aria-hidden="true"></div>
+  </section>
+
+  <section class="highlights">
+    <div class="highlight">
+      <h3>Gallerie orizzontale con immagini per confronti rapidi</h3>
+      <p>Descrizioni chiare.</p>
+    </div>
+    <div class="highlight">
+      <h3>Contatto immediato</h3>
+      <p>WhatsApp, Facebook o email a un clic di distanza.</p>
+    </div>
+    <div class="highlight">
+      <h3>Sito affidabile</h3>
+      <p>Informazioni chiare e aggiornate per i clienti.</p>
+    </div>  
+  </section>
+
+  <main class="container" id="catalogo">
+    <h2 class="section-title">Catalogo veicoli</h2>
+    <div id="products"></div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal">
+    <span class="close" onclick="closeLightbox()">&times;</span>
+    <div class="modal-content">
+      <img id="lightboxMain" src="" alt="Immagine grande">
+      <div id="lightboxThumbs" class="thumb-row"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>© <span id="year"></span> Nino Vehicle selling — Tutti i diritti riservati.</p>
+      <div class="badges" aria-label="Badge di fiducia">
+        <span class="badge">🔒 Pagamenti sicuri</span>
+        <span class="badge">✅ Controlli qualità</span>
+        <span class="badge">📸 Foto reali dei veicoli</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

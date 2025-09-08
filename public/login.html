@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Admin Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    
+    .login-container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    button:hover {
+      background: #45a049;
+    }
+    
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+    
+    .error {
+      color: #f44336;
+      text-align: center;
+      margin-top: 15px;
+      display: none;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 15px;
+    }
+    
+    .countdown {
+      display: none;
+      text-align: center;
+      margin-top: 15px;
+      color: #ff9800;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Accesso Amministratore</h1>
+    
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      
+      <button type="submit" id="loginButton">Accedi</button>
+    </form>
+    
+    <div id="errorMessage" class="error"></div>
+    <div id="loading" class="loading">Accesso in corso...</div>
+    <div id="countdown" class="countdown">Attendi <span id="countdownValue">10</span> secondi prima di riprovare</div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const errorMessage = document.getElementById("errorMessage");
+    const loading = document.getElementById("loading");
+    const countdown = document.getElementById("countdown");
+    const countdownValue = document.getElementById("countdownValue");
+    const loginButton = document.getElementById("loginButton");
+    
+    let canSubmit = true;
+    
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      if (!canSubmit) return;
+      
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      
+      loading.style.display = "block";
+      errorMessage.style.display = "none";
+      countdown.style.display = "none";
+      loginButton.disabled = true;
+      
+      try {
+        const response = await fetch("/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          window.location.href = "/admin.html";
+        } else {
+          errorMessage.textContent = data.error || "Errore di accesso";
+          errorMessage.style.display = "block";
+          startCountdown(10);
+        }
+      } catch (error) {
+        errorMessage.textContent = "Errore di connessione";
+        errorMessage.style.display = "block";
+        startCountdown(10);
+      } finally {
+        loading.style.display = "none";
+      }
+    });
+    
+    function startCountdown(seconds) {
+      canSubmit = false;
+      let remaining = seconds;
+      countdownValue.textContent = remaining;
+      countdown.style.display = "block";
+      
+      const interval = setInterval(() => {
+        remaining--;
+        countdownValue.textContent = remaining;
+        
+        if (remaining <= 0) {
+          clearInterval(interval);
+          countdown.style.display = "none";
+          loginButton.disabled = false;
+          canSubmit = true;
+        }
+      }, 1000);
+    }
+    
+    async function checkAuth() {
+      try {
+        const response = await fetch("/auth/status");
+        const data = await response.json();
+        if (data.authenticated) {
+          window.location.href = "/admin.html";
+        }
+      } catch (error) {
+        console.error("Auth check failed:", error);
+      }
+    }
+    
+    checkAuth();
+  </script>
+</body>
+</html>

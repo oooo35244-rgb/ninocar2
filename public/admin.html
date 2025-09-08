@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Pannello Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    h1, h2 {
+      color: #333;
+    }
+    
+    #productForm {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    #productForm input, 
+    #productForm textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    
+    #productForm button {
+      background: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    #productForm button:hover {
+      background: #45a049;
+    }
+    
+    #productList div {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .product-info { 
+      flex: 1; 
+      min-width: 250px;
+    }
+    
+    .product-images {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 5px;
+    }
+    
+    .product-images img { 
+      width: 100px; 
+      height: 80px; 
+      object-fit: cover; 
+      border-radius: 4px;
+      border: 1px solid #eee;
+    }
+    
+    .product-actions { 
+      margin-top: 10px; 
+      display: flex; 
+      gap: 8px; 
+      flex-wrap: wrap; 
+    }
+    
+    .product-actions button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .product-actions button:first-child {
+      background: #2196F3;
+      color: white;
+    }
+    
+    .product-actions button:last-child {
+      background: #f44336;
+      color: white;
+    }
+    
+    /* Edit form styles */
+    #editForm {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin: 20px 0;
+      position: relative;
+      z-index: 100;
+      display: none;
+    }
+    
+    #editForm h3 {
+      margin-top: 0;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    
+    #editForm input, 
+    #editForm textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    
+    #editForm button {
+      padding: 10px 16px;
+      margin-right: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    #editForm button[type="submit"] {
+      background: #4CAF50;
+      color: white;
+    }
+    
+    #cancelEdit {
+      background: #f44336;
+      color: white;
+    }
+    
+    .image-remove-btn {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    
+    .image-container {
+      position: relative;
+      display: inline-block;
+      margin: 5px;
+    }
+    
+    .logout-btn {
+      background: #f44336;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    .logout-btn:hover {
+      background: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Admin - Gestione Prodotti</h1>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+
+  <form id="productForm" enctype="multipart/form-data">
+    <h2>Aggiungi Nuovo Prodotto</h2>
+    <input type="text" name="name" placeholder="Nome prodotto" required><br>
+    <textarea name="description" placeholder="Descrizione prodotto" rows="4" required></textarea><br>
+    <input type="file" name="images" multiple accept="image/*"><br>
+    <button type="submit">Aggiungi Prodotto</button>
+  </form>
+
+  <h2>Prodotti esistenti</h2>
+  <div id="productList"></div>
+
+  <!-- Edit Form -->
+  <form id="editForm" enctype="multipart/form-data">
+    <h3>Modifica Prodotto</h3>
+    <input type="text" name="name" id="editName" required placeholder="Nome prodotto"><br>
+    <textarea name="description" id="editDesc" required placeholder="Descrizione prodotto" rows="4"></textarea><br>
+    
+    <div>
+      <strong>Immagini esistenti:</strong>
+      <div id="existingImages" style="display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap;"></div>
+    </div>
+    
+    <label for="editImages">Aggiungi nuove immagini:</label>
+    <input type="file" name="newImages" id="editImages" multiple accept="image/*"><br><br>
+    
+    <button type="submit">Aggiorna Prodotto</button>
+    <button type="button" id="cancelEdit">Annulla</button>
+  </form>
+
+  <script src="admin.js"></script>
+</body>
+</html>
