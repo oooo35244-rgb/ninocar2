@@ -44,19 +44,6 @@ app.use(
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// ===== Serve HTML Pages =====
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
-
-app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "admin.html"));
-});
-
-app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "login.html"));
-});
-
 // ===== Admin Credentials =====
 const ADMIN_USER = {
   username: "Ilcaponinoz3313",
@@ -87,6 +74,22 @@ function requireAuth(req, res, next) {
   }
   next();
 }
+
+// ===== Routes =====
+// Serve admin.html at /admin route
+app.get("/admin", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+// Serve login.html at /login route
+app.get("/login", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "login.html"));
+});
+
+// Serve index.html for root route
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 // ===== Login Route with 10-second delay on wrong credentials =====
 app.post("/login", async (req, res) => {
