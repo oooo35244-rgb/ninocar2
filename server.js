@@ -31,11 +31,11 @@ const upload = multer({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// ===== Session Setup - Simplified for Render.com =====
+// ===== Session Setup - Fixed for Render.com =====
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "defaultsecret",
-    resave: true, // Changed to true for Render compatibility
+    resave: false, // Changed to false for better performance
     saveUninitialized: false,
     cookie: { 
       secure: false, // Keep false for Render
@@ -44,7 +44,7 @@ app.use(
   })
 );
 
-// Serve static files
+// Serve static files - FIXED PATH
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
@@ -80,6 +80,11 @@ function requireAuth(req, res, next) {
 }
 
 // ===== Routes =====
+// Serve index.html for root route - MOVED TO TOP
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 // Serve admin.html at /admin route
 app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
@@ -88,11 +93,6 @@ app.get("/admin", (req, res) => {
 // Serve login.html at /login route
 app.get("/login", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "login.html"));
-});
-
-// Serve index.html for root route
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 // ===== Login Route with 10-second delay on wrong credentials =====
@@ -278,6 +278,6 @@ app.delete("/api/products/:id/images/:imageIndex", requireAuth, (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
 });
